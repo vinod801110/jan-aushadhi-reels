@@ -4,11 +4,11 @@ from PIL import Image, ImageDraw, ImageFont, features
 out=pathlib.Path("output"); out.mkdir(exist_ok=True)
 day=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5,minutes=30))).date()
 topics=[("दवाइयों का खर्च","जेनेरिक दवाओं के बारे में जानें"),("दवा की सही जानकारी","फार्मासिस्ट से सलाह लें"),("दवा की सुरक्षा","एक्सपायरी डेट जरूर देखें"),("दवा का सही उपयोग","डॉक्टर के निर्देश का पालन करें"),("दवा का रखरखाव","लेबल के अनुसार सुरक्षित रखें"),("स्वास्थ्य की देखभाल","दवा खुद से बंद न करें"),("आपके पास जन औषधि","पालीगंज में आपका स्वागत है")]
-a,b=topics[day.toordinal()%len(topics)]
+a,b="पैरासिटामोल 500 मिलीग्राम","बुखार और दर्द में उपयोग तथा जरूरी सावधानियां"
 font="/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
 assert features.check("raqm"), "Hindi shaping required"
 def run(*args): subprocess.run(args,check=True)
-slides=[(a,b),( "सही सलाह", "अपने डॉक्टर या फार्मासिस्ट से सलाह लें"),("जन औषधि केंद्र","पालीगंज"),("सुबह 9 से शाम 7 बजे","हर दिन खुला")]
+slides=[("पैरासिटामोल 500 मिलीग्राम","क्या आप जानते हैं इसका उपयोग कब होता है?"),("बुखार और दर्द","हल्के से मध्यम दर्द और बुखार में राहत"),("सावधानी जरूरी","अधिक मात्रा से लिवर को गंभीर नुकसान हो सकता है"),("सही सलाह लें","डॉक्टर या फार्मासिस्ट से खुराक पूछें"),("जन औषधि केंद्र","पालीगंज • सुबह 9 से शाम 7 बजे")]
 clips=[]
 for i,(title,body) in enumerate(slides):
     im=Image.new("RGB",(1080,1920),"#164B8C"); d=ImageDraw.Draw(im)
