@@ -1,0 +1,33 @@
+import datetime, pathlib, subprocess, json
+from PIL import Image, ImageDraw, ImageFont, features
+out=pathlib.Path("output"); out.mkdir(exist_ok=True)
+day=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5,minutes=30))).date()
+topics=[("दवाइयों का खर्च","जेनेरिक दवाओं के बारे में जानें"),("दवा की सही जानकारी","फार्मासिस्ट से सलाह लें"),("दवा की सुरक्षा","एक्सपायरी डेट जरूर देखें"),("दवा का सही उपयोग","डॉक्टर के निर्देश का पालन करें"),("दवा का रखरखाव","लेबल के अनुसार सुरक्षित रखें"),("स्वास्थ्य की देखभाल","दवा खुद से बंद न करें"),("आपके पास जन औषधि","पालीगंज में आपका स्वागत है")]
+a,b=topics[day.toordinal()%len(topics)]
+font="/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
+assert features.check("raqm"), "Hindi shaping required"
+def run(*args): subprocess.run(args,check=True)
+slides=[(a,b),( "सही सलाह", "अपने डॉक्टर या फार्मासिस्ट से सलाह लें"),("जन औषधि केंद्र","पालीगंज"),("सुबह 9 से शाम 7 बजे","हर दिन खुला")]
+clips=[]
+for i,(title,body) in enumerate(slides):
+    im=Image.new("RGB",(1080,1920),"#164B8C"); d=ImageDraw.Draw(im)
+    d.rectangle((0,0,1080,35),fill="#F58220"); d.rounded_rectangle((65,420,1015,1450),radius=55,fill="white")
+    def draw_wrapped(s,y,size,color):
+        f=ImageFont.truetype(font,size); lines=[]; line=""
+        for w in s.split():
+            test=(line+" "+w).strip()
+            if d.textlength(test,font=f)>850 and line: lines.append(line); line=w
+            else: line=test
+        lines.append(line)
+        for j,l in enumerate(lines): d.text((540,y+j*(size+25)),l,font=f,fill=color,anchor="mt")
+    draw_wrapped(title,620,90,"#164B8C"); draw_wrapped(body,1000,66,"#15803D")
+    draw_wrapped("जन औषधि केंद्र • पालीगंज",1650,48,"white")
+    p=out/f"slide{i}.png"; im.save(p)
+    wav=out/f"voice{i}.wav"; run("espeak-ng","-v","hi","-s","135","-w",str(wav),title+"। "+body)
+    clip=out/f"clip{i}.mp4"
+    run("ffmpeg","-y","-loop","1","-i",str(p),"-i",str(wav),"-vf","scale=1080:1920,format=yuv420p","-af","apad","-t","8","-r","25","-c:v","libx264","-preset","fast","-c:a","aac",str(clip)); clips.append(clip)
+lst=out/"concat.txt"; lst.write_text("".join("file '"+p.name+"'\n" for p in clips))
+run("ffmpeg","-y","-f","concat","-safe","0","-i",str(lst),"-c","copy","-movflags","+faststart",str(out/"reel.mp4"))
+(out/"caption.txt").write_text(a+"। "+b+"। जन औषधि केंद्र पालीगंज। #JanAushadhi #Paliganj #GenericMedicines",encoding="utf-8")
+for p in out.iterdir():
+    if p.name not in ("reel.mp4","caption.txt"): p.unlink()
