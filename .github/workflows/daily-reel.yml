@@ -1,6 +1,10 @@
 name: Daily Hindi Reel
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'reel.py'
+      - '.github/workflows/daily-reel.yml'
   schedule:
     - cron: '30 4 * * *'
 permissions:
@@ -11,8 +15,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core espeak-ng python3-pil
-      - run: /usr/bin/python3 reel.py
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install edge-tts Pillow
+      - run: python reel.py
       - uses: actions/upload-artifact@v4
         with:
           name: daily-reel
