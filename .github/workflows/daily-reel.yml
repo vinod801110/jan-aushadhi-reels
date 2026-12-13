@@ -1,0 +1,20 @@
+name: Daily Hindi Reel
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 4 * * *'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core espeak-ng python3-pil
+      - run: /usr/bin/python3 reel.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-reel
+          path: output/
+          retention-days: 7
